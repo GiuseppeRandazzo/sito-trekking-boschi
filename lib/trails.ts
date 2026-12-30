@@ -365,4 +365,4 @@ export const trails: Trail[] = [
   },
 ]
 
-export const DJANGO_API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api'
+export const DJANGO_API_BASE = process.env.NEXT_PUBLIC_API_URL || ''

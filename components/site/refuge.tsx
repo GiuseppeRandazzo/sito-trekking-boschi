@@ -9,7 +9,7 @@ export function Refuge() {
           <div className="relative aspect-[16/9]">
             <Image
               src="/images/rifugio.png"
-              alt="Il Rifugio del Cervo al tramonto con le finestre illuminate"
+              alt="Il Rifugio Timparossa sull'Etna al tramonto con le finestre illuminate"
               fill
               sizes="(min-width: 768px) 576px, 100vw"
               className="object-cover"

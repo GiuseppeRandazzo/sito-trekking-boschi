@@ -1,4 +1,4 @@
-import { ArrowDown, Bike, Compass } from 'lucide-react'
+import { ArrowDown, Compass } from 'lucide-react'
 import { ExplorerLauncher } from '@/components/forest/forest-explorer'
 
 export function Hero() {

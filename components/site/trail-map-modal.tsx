@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import {
   X,
@@ -26,6 +26,19 @@ export function TrailMapModal({ trail, onClose }: Props) {
     trail.waypoints[0] || null
   )
   const [gpxDownloaded, setGpxDownloaded] = useState(false)
+
+  useEffect(() => {
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.body.style.overflow = prevOverflow
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [onClose])
 
   const handleDownloadGpx = () => {
     downloadTrailGpx(trail)
@@ -59,8 +72,13 @@ export function TrailMapModal({ trail, onClose }: Props) {
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md"
       role="dialog"
       aria-modal="true"
+      aria-label={`Tracciato GPX: ${trail.name}`}
+      onClick={onClose}
     >
-      <div className="relative flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border border-white/20 bg-[#0f231a] text-white shadow-2xl">
+      <div
+        className="relative flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border border-white/20 bg-[#0f231a] text-white shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
         {/* Header Modal */}
         <div className="flex items-center justify-between border-b border-white/10 px-6 py-4">
           <div className="flex items-center gap-3">
@@ -77,6 +95,7 @@ export function TrailMapModal({ trail, onClose }: Props) {
           <button
             type="button"
             onClick={onClose}
+            aria-label="Chiudi"
             className="rounded-full p-2 text-white/60 transition hover:bg-white/10 hover:text-white"
           >
             <X className="size-5" />

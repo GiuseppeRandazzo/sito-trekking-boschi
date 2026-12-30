@@ -21,7 +21,7 @@ const points = [
 
 export function Method() {
   return (
-    <section className="relative flex min-h-screen items-center px-6 py-24">
+    <section id="metodo" className="relative flex min-h-screen scroll-mt-16 items-center px-6 py-24">
       <div className="mx-auto w-full max-w-6xl">
         <div className="ml-auto max-w-xl overflow-hidden rounded-2xl border border-border bg-background/65 backdrop-blur-md">
           <div className="relative aspect-[16/8]">

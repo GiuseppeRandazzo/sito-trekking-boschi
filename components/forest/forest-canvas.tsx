@@ -2,10 +2,33 @@
 
 import { PerformanceMonitor } from '@react-three/drei'
 import { Canvas } from '@react-three/fiber'
-import { useEffect, useRef, useState } from 'react'
+import { Component, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useExplorer } from '@/lib/explorer-state'
 import { Scene } from './scene'
 import { ExplorerOverlay } from './forest-explorer'
+
+class CanvasErrorBoundary extends Component<
+  { children: ReactNode },
+  { hasError: boolean }
+> {
+  state = { hasError: false }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div
+          className="size-full bg-gradient-to-b from-[#0b1f18] via-[#132d22] to-[#0a1813]"
+          aria-hidden="true"
+        />
+      )
+    }
+    return this.props.children
+  }
+}
 
 export function ForestCanvas() {
   const progress = useRef(0)
@@ -36,30 +59,36 @@ export function ForestCanvas() {
 
   return (
     <>
-      <div className={`fixed inset-0 ${isExploring ? 'z-40' : 'z-0'}`}>
-        <Canvas
-          shadows="percentage"
-          flat
-          dpr={lowQuality ? 1 : [1, 1.5]}
-          camera={{ fov: 60, near: 0.1, far: 260, position: [0, 1.7, 12] }}
-          gl={{ antialias: false, powerPreference: 'high-performance' }}
-        >
-          <PerformanceMonitor
-            flipflops={2}
-            onDecline={() => setLowQuality(true)}
-            onFallback={() => setLowQuality(true)}
-          />
-          <Scene
-            progress={progress}
-            lowQuality={lowQuality}
-            isExploring={isExploring}
-            isLocked={isLocked}
-            onUnlock={() => {
-              setIsLocked(false)
-              stopExploring()
-            }}
-          />
-        </Canvas>
+      <div
+        className={`fixed inset-0 ${isExploring ? 'z-40' : 'z-0'} ${
+          isExploring && isLocked ? 'touch-none' : ''
+        }`}
+      >
+        <CanvasErrorBoundary>
+          <Canvas
+            shadows="percentage"
+            flat
+            dpr={lowQuality ? 1 : [1, 1.5]}
+            camera={{ fov: 60, near: 0.1, far: 260, position: [0, 1.7, 12] }}
+            gl={{ antialias: false, powerPreference: 'high-performance' }}
+          >
+            <PerformanceMonitor
+              flipflops={2}
+              onDecline={() => setLowQuality(true)}
+              onFallback={() => setLowQuality(true)}
+            />
+            <Scene
+              progress={progress}
+              lowQuality={lowQuality}
+              isExploring={isExploring}
+              isLocked={isLocked}
+              onUnlock={() => {
+                setIsLocked(false)
+                stopExploring()
+              }}
+            />
+          </Canvas>
+        </CanvasErrorBoundary>
       </div>
 
       <ExplorerOverlay isLocked={isLocked} setIsLocked={setIsLocked} />

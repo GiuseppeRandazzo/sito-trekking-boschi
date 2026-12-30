@@ -1,51 +1,62 @@
 'use client'
 
-import React, { useState } from 'react'
-import { X, Layers, Server, Smartphone, Cloud, Database, CheckCircle, ExternalLink } from 'lucide-react'
+import React, { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { X, Layers, Server, Smartphone, Cloud, CheckCircle } from 'lucide-react'
 
 export function TechStackModal() {
   const [open, setOpen] = useState(false)
 
-  return (
-    <>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="flex items-center gap-1.5 rounded-full border border-primary/40 bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary transition hover:bg-primary hover:text-primary-foreground"
+  useEffect(() => {
+    if (!open) return
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.body.style.overflow = prevOverflow
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [open])
+
+  const modal = open ? (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Architettura Full-Stack"
+      onClick={() => setOpen(false)}
+    >
+      <div
+        className="relative flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-white/20 bg-[#0e2219] text-white shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
       >
-        <Layers className="size-3.5" /> Outdoora Stack
-      </button>
+        {/* Header */}
+        <div className="flex items-center justify-between border-b border-white/10 px-6 py-4">
+          <div>
+            <span className="text-xs font-bold uppercase tracking-wider text-[#f1c56b]">
+              Wild Sicily · 3D &amp; Full-Stack Showcase
+            </span>
+            <h3 className="font-display text-2xl font-bold">Architettura Full-Stack</h3>
+          </div>
+          <button
+            type="button"
+            onClick={() => setOpen(false)}
+            aria-label="Chiudi"
+            className="rounded-full p-2 text-white/60 transition hover:bg-white/10 hover:text-white"
+          >
+            <X className="size-5" />
+          </button>
+        </div>
 
-      {open && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
-          role="dialog"
-          aria-modal="true"
-        >
-          <div className="relative flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-white/20 bg-[#0e2219] text-white shadow-2xl">
-            {/* Header */}
-            <div className="flex items-center justify-between border-b border-white/10 px-6 py-4">
-              <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-[#f1c56b]">
-                  Progetto Candidatura Sviluppatore Outdoora
-                </span>
-                <h3 className="font-display text-2xl font-bold">Architettura Full-Stack</h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setOpen(false)}
-                className="rounded-full p-2 text-white/60 transition hover:bg-white/10 hover:text-white"
-              >
-                <X className="size-5" />
-              </button>
-            </div>
-
-            {/* Body */}
-            <div className="space-y-4 overflow-y-auto p-6 text-sm">
-              <p className="text-white/80">
-                Questo progetto è stato strutturato per rispecchiare al 100% l’ecosistema tecnologico di{' '}
-                <strong className="text-white">Outdoora</strong> per tour in bicicletta ed escursioni auto-guidate:
-              </p>
+        {/* Body */}
+        <div className="space-y-4 overflow-y-auto p-6 text-sm">
+          <p className="text-white/80">
+            Piattaforma interattiva che unisce rendering <strong className="text-white">3D WebGL in tempo reale</strong>,
+            portale web responsive, backend REST e modulo mobile GPS per tour ed escursioni auto-guidate:
+          </p>
 
               <div className="grid gap-3">
                 {/* Frontend Web */}
@@ -126,7 +137,19 @@ export function TechStackModal() {
             </div>
           </div>
         </div>
-      )}
+  ) : null
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="flex items-center gap-1.5 rounded-full border border-primary/40 bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary transition hover:bg-primary hover:text-primary-foreground"
+      >
+        <Layers className="size-3.5" /> Tech Stack
+      </button>
+
+      {modal && typeof document !== 'undefined' && createPortal(modal, document.body)}
     </>
   )
 }

@@ -150,11 +150,13 @@ export function ExploreCamera({
       .addScaledVector(moveForward, forwardInput)
       .addScaledVector(moveRight, strafe)
 
+    const dt = Math.min(delta, 0.05)
     if (moveDelta.lengthSq() > 0) {
-      moveDelta.normalize().multiplyScalar(5.2 * Math.min(delta, 0.05))
+      moveDelta.normalize().multiplyScalar(5.2 * dt)
     }
 
-    velocity.current.lerp(moveDelta, 0.24)
+    const damp = 1 - Math.exp(-12 * dt)
+    velocity.current.lerp(moveDelta, damp)
     if (
       Number.isFinite(velocity.current.x) &&
       Number.isFinite(velocity.current.z)
@@ -197,16 +199,21 @@ export function ExplorerOverlay({
     stopExploring()
   }, [setIsLocked, stopExploring])
 
-  // Consente di tornare alla pagina principale con Esc sia durante l'esplorazione che dalla schermata introduttiva
+  // Consente di tornare alla pagina principale con Esc e blocca lo scroll sottostante
   useEffect(() => {
     if (!isExploring) return
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.code === 'Escape') {
         exitExploration()
       }
     }
     window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
+    return () => {
+      document.body.style.overflow = prevOverflow
+      window.removeEventListener('keydown', onKeyDown)
+    }
   }, [isExploring, exitExploration])
 
   if (!isExploring) return null

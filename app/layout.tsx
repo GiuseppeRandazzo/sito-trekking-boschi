@@ -16,7 +16,6 @@ export const metadata: Metadata = {
   title: 'Wild Sicily · Outdoora | Tour Gravel, E-Bike & Trekking con GPS Vocale',
   description:
     'Itinerari cicloturistici ed escursionistici in Sicilia: Pista Altomontana dell’Etna, Dorsale dei Nebrodi, Gole dell’Alcantara e Riserva dello Zingaro con navigazione GPS vocale.',
-  generator: 'v0.app',
   icons: {
     icon: [
       {

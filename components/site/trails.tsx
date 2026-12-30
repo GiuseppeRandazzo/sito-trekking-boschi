@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react'
 import Image from 'next/image'
-import { Clock, Mountain, Route, Map, Bike, Sparkles } from 'lucide-react'
+import { Map, Bike } from 'lucide-react'
 import { trails, type Trail } from '@/lib/trails'
 import { TrailMapModal } from './trail-map-modal'
 

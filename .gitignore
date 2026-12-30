@@ -13,3 +13,13 @@ __v0_jsx-dev-runtime.ts
 node_modules
 .next/
 .DS_Store
+
+# Python / Django
+__pycache__/
+*.py[cod]
+backend/.venv/
+backend/db.sqlite3
+
+# TypeScript / tooling
+tsconfig.tsbuildinfo
+.github/modernize/

@@ -1,8 +1,12 @@
 'use client'
 
-import React, { useState } from 'react'
-import { CheckCircle2, Bike, Calendar, Users, Send, AlertCircle, Sparkles } from 'lucide-react'
+import React, { useEffect, useState } from 'react'
+import { CheckCircle2, Bike, Send, Sparkles } from 'lucide-react'
 import { trails, DJANGO_API_BASE } from '@/lib/trails'
+
+const REFUGE_OPTION_VALUE = 'Notte al Rifugio Timparossa con E-Bike'
+const REFUGE_OPTION_TITLE = 'Esperienza Completa: E-Bike + Notte al Rifugio Timparossa (Etna)'
+const REFUGE_UNIT_PRICE = 110
 
 const fieldClass =
   'w-full rounded-lg border border-input bg-background/60 px-3 py-2.5 text-sm outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40'
@@ -16,19 +20,27 @@ export function Booking() {
     participants: number
     totalPrice: number
     bikeRental: boolean
+    savedToApi: boolean
   } | null>(null)
-  const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const [minDate, setMinDate] = useState<string>('')
+
+  useEffect(() => {
+    setMinDate(new Date().toISOString().split('T')[0])
+  }, [])
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setSubmitting(true)
-    setErrorMessage(null)
 
     const form = event.currentTarget
     const data = new FormData(form)
 
     const selectedTrailName = data.get('trail') as string
-    const selectedTrail = trails.find((t) => t.name === selectedTrailName) || trails[0]
+    const isRefugePackage = selectedTrailName === REFUGE_OPTION_VALUE
+    const trailIndex = trails.findIndex((t) => t.name === selectedTrailName)
+    const selectedTrail = trailIndex >= 0 ? trails[trailIndex] : trails[0]
+    const tourTitle = isRefugePackage ? REFUGE_OPTION_TITLE : selectedTrail.name
+    const unitPrice = isRefugePackage ? REFUGE_UNIT_PRICE : selectedTrail.price
     const date = data.get('date') as string
     const participants = parseInt((data.get('people') as string) || '1', 10)
     const bikeRental = data.get('bike_rental') === 'on'
@@ -37,54 +49,49 @@ export function Booking() {
     const notes = data.get('notes') as string
 
     // Calcolo preventivo
-    const basePrice = selectedTrail.price * participants
+    const basePrice = unitPrice * participants
     const rentalPrice = bikeRental ? 25 * participants : 0
     const totalPrice = basePrice + rentalPrice
 
-    try {
-      // Chiamata REST al backend Django (se attivo)
-      const res = await fetch(`${DJANGO_API_BASE}/bookings/`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          tour: 1, // ID default nel db Django
-          customer_name: name,
-          customer_email: email,
-          tour_date: date,
-          participants_count: participants,
-          bike_rental_needed: bikeRental,
-          notes: notes,
-        }),
-      })
+    let code = `OUT-${Math.random().toString(16).substring(2, 10).toUpperCase()}`
+    let savedToApi = false
 
-      if (res.ok) {
-        const json = await res.json()
-        setConfirmedBooking({
-          code: json.booking_code,
-          tourTitle: selectedTrail.name,
-          date,
-          participants,
-          totalPrice,
-          bikeRental,
+    if (DJANGO_API_BASE) {
+      try {
+        const res = await fetch(`${DJANGO_API_BASE}/bookings/`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            tour: trailIndex >= 0 ? trailIndex + 1 : 1,
+            customer_name: name,
+            customer_email: email,
+            tour_date: date,
+            participants_count: participants,
+            bike_rental_needed: bikeRental,
+            notes: notes,
+          }),
         })
-      } else {
-        // Fallback simulato se Django non ha l'endpoint attivo in questo istante
-        throw new Error('API locale in standby')
+
+        if (res.ok) {
+          const json = await res.json()
+          if (json.booking_code) code = json.booking_code
+          savedToApi = true
+        }
+      } catch {
+        // Fallback locale se il backend remoto non risponde
       }
-    } catch {
-      // Fallback elegante locale con codice Outdoora
-      const fakeCode = `OUT-${Math.random().toString(16).substring(2, 10).toUpperCase()}`
-      setConfirmedBooking({
-        code: fakeCode,
-        tourTitle: selectedTrail.name,
-        date,
-        participants,
-        totalPrice,
-        bikeRental,
-      })
-    } finally {
-      setSubmitting(false)
     }
+
+    setConfirmedBooking({
+      code,
+      tourTitle,
+      date,
+      participants,
+      totalPrice,
+      bikeRental,
+      savedToApi,
+    })
+    setSubmitting(false)
   }
 
   return (
@@ -108,7 +115,9 @@ export function Booking() {
                 <div>
                   <h3 className="text-xl font-bold">Richiesta Registrata con Successo!</h3>
                   <p className="text-xs text-muted-foreground">
-                    Inoltrata al backend Django Outdoora API
+                    {confirmedBooking.savedToApi
+                      ? 'Inoltrata al backend Django API'
+                      : 'Confermata in modalità demo interattiva'}
                   </p>
                 </div>
               </div>
@@ -166,8 +175,8 @@ export function Booking() {
                       {t.name} ({t.km} km - {t.price}€)
                     </option>
                   ))}
-                  <option value="Notte al Rifugio Timparossa con E-Bike" className="bg-card">
-                    Esperienza Completa: E-Bike + Notte al Rifugio Timparossa (Etna)
+                  <option value={REFUGE_OPTION_VALUE} className="bg-card">
+                    {REFUGE_OPTION_TITLE} ({REFUGE_UNIT_PRICE}€)
                   </option>
                 </select>
               </div>
@@ -204,7 +213,7 @@ export function Booking() {
                 <label htmlFor="date" className="mb-1.5 block text-sm font-medium">
                   Data desiderata
                 </label>
-                <input id="date" name="date" type="date" required className={fieldClass} />
+                <input id="date" name="date" type="date" min={minDate || undefined} required className={fieldClass} />
               </div>
 
               <div>
